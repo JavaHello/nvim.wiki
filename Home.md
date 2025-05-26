@@ -35,7 +35,7 @@ java_debug() {
     fi
     mvn clean package -DskipTests
     cd ${workdir}
-    echo "JDTLS_JAVA_DEBUG_PATH=${workdir}/java-debug/com.microsoft.java.debug.repository/target/repository/plugins"
+    echo "JDTLS_JAVA_DEBUG_PATH=${workdir}/java-debug/com.microsoft.java.debug.plugin/target/"
 }
 
 java_test() {
@@ -157,7 +157,7 @@ case $project in
     ;;
   env)
     echo "JDTLS_HOME=${workdir}/eclipse.jdt.ls/org.eclipse.jdt.ls.product/target/repository"
-    echo "JDTLS_JAVA_DEBUG_PATH=${workdir}/java-debug/com.microsoft.java.debug.repository/target/repository/plugins"
+    echo "JDTLS_JAVA_DEBUG_PATH=${workdir}/java-debug/com.microsoft.java.debug.plugin/target/"
     echo "JDTLS_JAVA_TEST_PATH=${workdir}/vscode-java-test/server"
     echo "JDTLS_JAVA_DEPENDENCY_PATH=${workdir}/vscode-java-dependency/jdtls.ext/com.microsoft.jdtls.ext.core/target"
     echo "JDTLS_JAVA_DECOMPILER_PATH=${workdir}/vscode-java-decompiler/server"
