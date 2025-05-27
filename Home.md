@@ -128,6 +128,55 @@ lombok() {
     fi
 }
 
+spring_tools() {
+    # spring-tools
+    if [[ -d "spring-tools" ]]; then
+      echo "spring-tools already exists, skipping clone."
+      cd spring-tools/headless-services
+      git pull
+    else
+      git clone https://github.com/spring-projects/spring-tools.git
+      cd spring-tools/headless-services
+    fi
+    modules=spring-boot-language-server,sts-gradle-model-plugin,:org.springframework.tooling.gradle,:org.springframework.tooling.jdt.ls.extension,:org.springframework.tooling.jdt.ls.commons,:org.springframework.tooling.jdt.ls.commons.test
+    mvn \
+        -DtrimStackTrace=false \
+        -DskipTests \
+        -Djdk.xml.totalEntitySizeLimit=1000000 \
+        -Djdk.xml.maxGeneralEntitySizeLimit=1000000 \
+        -f pom.xml \
+        -pl $modules \
+        -am \
+        -B \
+        clean install
+    # Clean old jars
+    rm -fr ${workdir}/spring-tools/jars
+    mkdir -p ${workdir}/spring-tools/jars
+
+    #Clean old LS folder
+    rm -fr ${workdir}/spring-tools/language-server
+    mkdir -p ${workdir}/spring-tools/language-server
+
+    # Extract LS JAR
+    cd ${workdir}/spring-tools/headless-services/spring-boot-language-server/target
+    server_jar_file=$(find . -name '*-exec.jar');
+    java -Djarmode=tools -jar $server_jar_file extract --destination ${workdir}/spring-tools/language-server
+
+    # JDT LS Extension
+    cd ${workdir}/spring-tools/headless-services/jdt-ls-extension
+    find . -name "*-sources.jar" -delete
+    cp org.springframework.tooling.jdt.ls.extension/target/*.jar ${workdir}/spring-tools/jars/jdt-ls-extension.jar
+    cp org.springframework.tooling.jdt.ls.commons/target/*.jar ${workdir}/spring-tools/jars/jdt-ls-commons.jar
+    cp org.springframework.tooling.gradle/target/*.jar ${workdir}/spring-tools/jars/sts-gradle-tooling.jar
+
+    # Copy Reactor dependency bundles
+    cp org.springframework.tooling.jdt.ls.commons/target/dependencies/io.projectreactor.reactor-core.jar ${workdir}/spring-tools/jars/
+    cp org.springframework.tooling.jdt.ls.commons/target/dependencies/org.reactivestreams.reactive-streams.jar ${workdir}/spring-tools/jars/
+
+    cd ${workdir}
+    echo "JDTLS_SPRING_TOOLS_PATH=${workdir}/spring-tools"
+}
+
 case $project in
   jdtls)
     jdtls
@@ -144,6 +193,9 @@ case $project in
   java-decompiler)
     java_decompiler
     ;;
+  spring-tools)
+    spring_tools
+    ;;
   lombok)
     lombok
     ;;
@@ -153,6 +205,7 @@ case $project in
     java_test
     java_dependency
     java_decompiler
+    spring_tools
     lombok
     ;;
   env)
@@ -161,9 +214,10 @@ case $project in
     echo "JDTLS_JAVA_TEST_PATH=${workdir}/vscode-java-test/server"
     echo "JDTLS_JAVA_DEPENDENCY_PATH=${workdir}/vscode-java-dependency/jdtls.ext/com.microsoft.jdtls.ext.core/target"
     echo "JDTLS_JAVA_DECOMPILER_PATH=${workdir}/vscode-java-decompiler/server"
+    echo "JDTLS_SPRING_TOOLS_PATH=${workdir}/spring-tools"
     ;;
   *)
-    echo "Usage: $0 {jdtls|java-debug|java-test|java-dependency|java-decompiler|lombok|all}"
+    echo "Usage: $0 {jdtls|java-debug|java-test|java-dependency|java-decompiler|spring-tools|lombok|all|env}"
 esac
 
 ```
