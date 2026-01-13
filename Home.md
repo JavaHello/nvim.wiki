@@ -19,6 +19,10 @@ jdtls() {
       cd eclipse.jdt.ls
     fi
     mvn clean verify -U -DskipTests -Declipse.jdt.ls.skipGradleChecksums
+    if [[ $? -ne 0 ]]; then
+        echo "Failed to build eclipse.jdt.ls"
+        exit 1
+    fi
     cd ${workdir}
     echo "JDTLS_HOME=${workdir}/eclipse.jdt.ls/org.eclipse.jdt.ls.product/target/repository"
 }
@@ -34,6 +38,10 @@ java_debug() {
       cd java-debug
     fi
     mvn clean package -DskipTests
+    if [[ $? -ne 0 ]]; then
+        echo "Failed to build java-debug"
+        exit 1
+    fi
     cd ${workdir}
     echo "JDTLS_JAVA_DEBUG_PATH=${workdir}/java-debug/com.microsoft.java.debug.plugin/target/"
 }
@@ -49,6 +57,10 @@ java_test() {
       cd vscode-java-test/java-extension
     fi
     mvn clean package -DskipTests -Djdk.xml.totalEntitySizeLimit=1000000 -Djdk.xml.maxGeneralEntitySizeLimit=1000000
+    if [[ $? -ne 0 ]]; then
+        echo "Failed to build vscode-java-test"
+        exit 1
+    fi
 
     cd ..
     # 删除 server 目录
@@ -59,21 +71,25 @@ java_test() {
     bundleList=(
         "org.eclipse.jdt.junit4.runtime_"
         "org.eclipse.jdt.junit5.runtime_"
-        "junit-jupiter-api"
-        "junit-jupiter-engine"
-        "junit-jupiter-migrationsupport"
-        "junit-jupiter-params"
-        "junit-vintage-engine"
-        "org.opentest4j"
-        "junit-platform-commons"
-        "junit-platform-engine"
-        "junit-platform-launcher"
-        "junit-platform-runner"
-        "junit-platform-suite-api"
-        "junit-platform-suite-commons"
-        "junit-platform-suite-engine"
-        "org.apiguardian.api"
-        "org.jacoco.core"
+        "org.eclipse.jdt.junit6.runtime_"
+        "org.eclipse.jdt.junit.runtime_"
+        "org.eclipse.jdt.junit.core_"
+        "org.junit_"
+        "junit-jupiter-api_"
+        "junit-jupiter-engine_"
+        "junit-jupiter-migrationsupport_"
+        "junit-jupiter-params_"
+        "junit-vintage-engine_"
+        "org.opentest4j_"
+        "junit-platform-commons_"
+        "junit-platform-engine_"
+        "junit-platform-launcher_"
+        "junit-platform-runner_"
+        "junit-platform-suite-api_"
+        "junit-platform-suite-commons_"
+        "junit-platform-suite-engine_"
+        "org.apiguardian.api_"
+        "org.jacoco.core_"
     )
 
     # 创建 server 目录
@@ -102,6 +118,10 @@ java_dependency() {
       cd vscode-java-dependency/jdtls.ext
     fi
     mvn clean package -DskipTests -Djdk.xml.totalEntitySizeLimit=1000000 -Djdk.xml.maxGeneralEntitySizeLimit=1000000
+    if [[ $? -ne 0 ]]; then
+        echo "Failed to build vscode-java-dependency"
+        exit 1
+    fi
     cd ${workdir}
     echo "JDTLS_JAVA_DEPENDENCY_PATH=${workdir}/vscode-java-dependency/jdtls.ext/com.microsoft.jdtls.ext.core/target"
 }
@@ -149,6 +169,10 @@ spring_tools() {
         -am \
         -B \
         clean install
+    if [[ $? -ne 0 ]]; then
+        echo "Failed to build spring-tools"
+        exit 1
+    fi
     # Clean old jars
     rm -fr ${workdir}/spring-tools/jars
     mkdir -p ${workdir}/spring-tools/jars
